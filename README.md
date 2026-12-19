@@ -31,7 +31,7 @@ The first time you open it, macOS may say it's from an unidentified developer: r
 | **Inspector** | Live summaries, Ask, Transcript and Slides, opened from the title bar |
 
 - **Courses**: the + in the sidebar adds one. Right-click a course to rename it, change its icon and colour, or start a class in it.
-- **Course info…** (right-click a course): tick **Hebrew class taught in English** and add a few lines of context for the AI (textbook, level). In a Hebrew class, class notes write the Hebrew in Hebrew script with the transliteration in italics and the meaning, turn the teacher's charts into tables and add a **Vocabulary** table. Speech recognition gets Hebrew grammar terms as hints, and the spelling check leaves transliterations alone. A course named "Hebrew" is treated as one until you say otherwise; "Hebrews" isn't. Lines that are mostly Hebrew read right to left in the editor, Read view and transcript, in a font with vowel points. Inside a class, the ⋯ menu has **Hebrew class (this course)** to switch it on or off, and a **עב Hebrew** badge sits in the title bar while it's on (click it to switch off). While it's on, the live summaries, the note helper (Hebrew words as key terms with their meaning, grammar rules as key points), What did I miss? and the question recap also write Hebrew in Hebrew script with the transliteration.
+- **Course info…** (right-click a course): tick **Hebrew class taught in English** and add a few lines of context for the AI (textbook, level). In a Hebrew class, class notes write the Hebrew in Hebrew script with the transliteration in italics and the meaning, turn the teacher's charts into tables and add a **Vocabulary** table. Speech recognition gets Hebrew grammar terms as hints, and the spelling check leaves transliterations alone. A course named "Hebrew" is treated as one until you say otherwise; "Hebrews" isn't. Lines that are mostly Hebrew read right to left in the notes and transcript, in a font with vowel points. Inside a class, the ⋯ menu has **Hebrew class (this course)** to switch it on or off, and a **עב Hebrew** badge sits in the title bar while it's on (click it to switch off). While it's on, the live summaries, the note helper (Hebrew words as key terms with their meaning, grammar rules as key points), What did I miss? and the question recap also write Hebrew in Hebrew script with the transliteration.
 - **Classes** are named by date (`2026-10-26-Notes`) and sit inside their course in the sidebar. Click the arrow next to a course to show or hide its classes, and click a class to open it; a green dot marks a class that's been made into a lesson. Double-click a class to rename it, or right-click it for more.
 - **Moving a class**: drag it (from the sidebar or the card list) onto another course.
 - **Search** (⌥⌘F): type in the box at the top of the sidebar to search every course at once. Matching classes show under their courses and as cards; Return opens the first one, Esc clears the search.
@@ -51,7 +51,7 @@ The editor shows formatting as you type; the Markdown symbols appear only on the
 
 ## Zoom
 
-Make the note bigger or smaller without changing your font settings: **⌘+** and **⌘−**, **⌘0** for 100%, pinch on the trackpad over the note, or the **− 100% +** control at the bottom right of the note. Read view and writing keep their own zoom, so you can read lessons large and write at your usual size.
+Make the note bigger or smaller without changing your font settings: **⌘+** and **⌘−**, **⌘0** for 100%, pinch on the trackpad over the note, or the **− 100% +** control at the bottom right of the note.
 
 ## Discreet recording
 
@@ -75,7 +75,7 @@ For a class DenSemNotes didn't record. Click the import button (the arrow into a
 4. Paste **notes you took** in that class (optional). They're kept and blended into the class notes.
 5. Press **Import**. The app goes straight to your **class notes** in your MyNotes template: it reads the whole lecture and slides at once, without making 10-minute part summaries or note-helper picks along the way. (Tick **Also 10-minute part summaries and note helper items** if you want those too.)
 
-A checklist shows each step. You can close the window; the class fills in as it goes and a message says when it's done. Imported classes show an **Imported** tag on their card and work like any other class: Ask, Read view, Format as lesson, export.
+A checklist shows each step. You can close the window; the class fills in as it goes and a message says when it's done. Imported classes show an **Imported** tag on their card and work like any other class: Ask, Format as lesson, export.
 
 ## Format as lesson (⇧⌘F)
 
@@ -104,12 +104,12 @@ The lesson follows the **AI Conversion Prompt** in your class note template. The
 
 **Edit the template** in **Preferences › Editor › Class note template › Edit…**. **Go to AI Conversion Prompt** jumps to the part the AI follows; change it, press **Save**, and your next class notes follow it. **Use the built-in one** goes back.
 
-### Read view
+### One formatted view
 
-A finished lesson opens in **Read** view, looking the way MyNotes shows it: sans-serif headings, serif body, bullets with **bold** key phrases, callout cards with an icon, spaced label and a chevron to fold them, and key terms underlined with dots (click one for its definition).
+Notes and lessons are always shown formatted, and you edit them right there: there's no separate Read or Edit view to switch between, and no Markdown symbols (#, **, -, >) on screen, even on the line you're typing in. Use the formatting bar or the shortcuts (⌘B bold, ⌘I italic…) to format. Typing Markdown still works for those who know it: `# ` at the start of a line makes a heading and the symbols disappear as you type.
 
-- Self-check answers reveal on click, tabs switch, steps go Back/Next, diagrams draw (offline), and verse cards open the passage on Bible Gateway.
-- **Read / Edit** at the top of the lesson switches views (⌘R). The app remembers your choice for the next lesson.
+- Backspace at the start of a heading, bullet, checkbox, quote or callout removes that formatting and keeps the text.
+- Prefer to see the symbols? Turn on **Show Markdown symbols** in Preferences › Editor (⇧⌘M).
 
 ## Live summaries, Ask, Transcript, Slides
 
@@ -123,7 +123,7 @@ A finished lesson opens in **Read** view, looking the way MyNotes shows it: sans
 - **Reference while recording**: while you record, clicking another class (in the list, the sidebar, search or a [[link]]) opens it **beside** your note instead of switching, and the recording keeps going. The reference shows that class's **Notes**, **Prep** or **Transcript**; recent references sit at the top for quick switching, and links inside it open in the reference too. Drag its edge to resize; × or ⌥⇧⌘W closes it. Right-click any class › **Open beside, for reference** works when you're not recording too; **Open (stops recording)** switches for real.
 - **Prep** (⌘5, next to Slides): get ready before class. **New prep note** to write in Markdown, or **Upload readings** (PDF, Word, Pages, PowerPoint; several at once, or drop them on the tab) and each is turned into notes in your template: sections, bold key phrases, ==terms==, Rule boxes and tables. Flip between them with the chips, the arrows, or ⌥⌘[ and ⌥⌘]. Each one has **Read**, **Edit** and, for uploads, **Original** (the pages as they are). The ⋯ menu renames, copies, adds it to your class notes, turns a file into notes again, reorders or deletes. Without an AI, a reading is laid out as clean text. Class notes use your prep for terms, spellings and structure (without adding what the lecture didn't cover), and Ask searches it.
 - **Slides**: upload or drop PowerPoint, Keynote, Word, Pages, PDF, text or photos. Slides show with their pictures, illustrations, shapes, tables and charts. Notes typed while a slide is showing are linked to it. **Follow** jumps to the slide the lecturer seems to be on.
-- **Studying with slides**: summaries and class notes are written with the slides' text, and each section of a lesson is linked to the slide it covers. In Read view a small slide tag (S4) sits beside each part; click it to open that slide. With **Follow my notes** on (in the Slides tab), scrolling your notes turns the slides to match the part at the top of the screen; clicking a tag yourself wins until you scroll again. Lessons made before this, or that get slides later, are linked automatically the first time you open them.
+- **Studying with slides**: summaries and class notes are written with the slides' text, and each section of a lesson is linked to the slide it covers. A small slide tag (S4) sits beside each part in the margin; click it to open that slide. With **Follow my notes** on (in the Slides tab), scrolling your notes turns the slides to match the part at the top of the screen; clicking a tag yourself wins until you scroll again. Lessons made before this, or that get slides later, are linked automatically the first time you open them.
 
 ## Shortcuts
 
@@ -142,10 +142,9 @@ Change any of them in **Preferences › Shortcuts**: click a shortcut and press 
 |---|---|---|---|
 | Library | ⌘\ | Format as lesson | ⇧⌘F |
 | Focus mode | ⌘D | Save lesson as .md | ⌘S |
-| Read / Edit lesson | ⌘R | Check spelling | ⌘; |
+| Show Markdown | ⇧⌘M | Check spelling | ⌘; |
 | Appearance (Aa) | ⌘T | | |
 | Light / dark | ⌥⌘T | | |
-| Show Markdown | ⇧⌘M | | |
 | Zoom in / out / 100% | ⌘+ / ⌘− / ⌘0 | | |
 
 **While typing a note:** bold ⌘B, italic ⌘I, key term ⌘E, title / section / sub-point ⌥⌘1 / ⌥⌘2 / ⌥⌘3, bullets ⇧⌘8, numbered ⇧⌘7, checklist ⇧⌘9, Q/A ⇧⌘Q, Note / Warning / Important callout ⌥⌘C / ⌥⌘W / ⌥⌘I, verse block ⌥⌘V. Inline code, quote and divider have no shortcut until you give them one.
