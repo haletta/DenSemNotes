@@ -251,7 +251,8 @@ body.gutter .ln.sl-start[data-sl]::after,body.gutter .ln[data-sl]:hover::after,b
 body:not(.gutter) .ln::before,body:not(.gutter) .ln::after{display:none}
 @container (max-width:620px){ .ln::before{display:none} }
 .mk{color:var(--text-tertiary);font-weight:400;font-family:var(--font-mono);font-size:.8em;font-style:normal}
-#editor:not(.marks) .ln:not(.cur) .mk{display:none}
+#editor:not(.marks) .ln .mk{display:none}
+#editor:not(.marks) .ln.cur:is(.l-fence,.l-hr,.l-fm-edge) .mk{display:inline}
 .l-h1{font:700 1.62em/1.3 var(--heading-font);letter-spacing:-.015em;margin-top:.6em}
 .l-h2{font:700 1.3em/1.35 var(--heading-font);letter-spacing:-.01em;margin-top:1em}
 .l-h3{font:600 1.08em/1.45 var(--heading-font);margin-top:.6em}
@@ -268,7 +269,7 @@ body:not(.gutter) .ln::before,body:not(.gutter) .ln::after{display:none}
 .l-co-head{padding-top:14px;margin-top:14px;border-radius:0 10px 0 0}
 .l-co-end{padding-bottom:14px;margin-bottom:14px;border-radius:0 0 10px 0}
 .l-co-head.l-co-end{border-radius:0 10px 10px 0}
-.l-co:not(.cur) .mk{display:none}
+.l-co:not(.cur) .mk,#editor:not(.marks) .l-co .mk{display:none}
 .cok{font:600 .62em var(--font-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary)}
 .l-co .cok::before{content:"\24D8";display:inline-block;margin-right:.6em;font-size:1.25em;letter-spacing:0;vertical-align:-.08em}
 .l-co[data-kind="warning"] .cok::before,.l-co[data-kind="caution"] .cok::before{content:"\26A0\FE0E"}
@@ -282,12 +283,12 @@ body:not(.gutter) .ln::before,body:not(.gutter) .ln::after{display:none}
 .l-q{font-weight:600;margin-top:.4em}
 .l-a .qa{background:var(--fill-hover);color:var(--text-secondary)}
 .bul,.cb,.num{color:var(--accent-color);font-weight:700}
-#editor:not(.marks) .ln:not(.cur) .bul{font-size:0}
-#editor:not(.marks) .ln:not(.cur) .bul::before{content:"•";font-size:var(--ed-size);margin-right:.55em}
+#editor:not(.marks) .ln .bul{font-size:0}
+#editor:not(.marks) .ln .bul::before{content:"•";font-size:var(--ed-size);margin-right:.55em}
 .cb{cursor:pointer;font-family:var(--font-mono)}
-#editor:not(.marks) .ln:not(.cur) .cb{font-size:0}
-#editor:not(.marks) .ln:not(.cur) .cb::before{content:"☐";font-size:calc(var(--ed-size) * 1.05);margin-right:.4em;font-weight:400}
-#editor:not(.marks) .ln.l-done:not(.cur) .cb::before{content:"☑"}
+#editor:not(.marks) .ln .cb{font-size:0}
+#editor:not(.marks) .ln .cb::before{content:"☐";font-size:calc(var(--ed-size) * 1.05);margin-right:.4em;font-weight:400}
+#editor:not(.marks) .ln.l-done .cb::before{content:"☑"}
 .l-done{color:var(--text-tertiary);text-decoration:line-through}
 .l-code,.l-fence{font:.82em/1.8 var(--font-mono);background:var(--code-bg);padding:0 14px}
 .l-fence.l-open{border-radius:8px 8px 0 0;padding-top:4px;margin-top:6px}
@@ -1894,9 +1895,9 @@ function lineHTML(x, c){
   if (k === 'fm'){ if (c.cls.includes('fm-edge')) return mk(x); m = x.match(/^(\s*[\w-]+:)(.*)$/); return m ? `<span class="fmk">${esc(m[1])}</span>` + esc(m[2]) : esc(x); }
   if (k === 'code') return esc(x);
   if (k === 'fence' || k === 'hr') return mk(x);
-  if (k === 'h1' || k === 'h2' || k === 'h3'){ m = x.match(/^(#{1,6} )(.*)$/); return mk(m[1]) + inline(m[2]); }
+  if (k === 'h1' || k === 'h2' || k === 'h3'){ m = x.match(/^(#{1,6} )(.*)$/); return mk(m[1]) + (m[2] ? inline(m[2]) : '<br>'); }
   if (c.cls.includes('co-head') && (m = x.match(/^(> \[!)(\w+)(\])(.*)$/))) return mk(m[1]) + `<span class="cok">${esc(m[2])}</span>` + mk(m[3]) + inline(m[4]);
-  if ((k === 'co' || k === 'quote') && (m = x.match(/^(> ?)(.*)$/))) return mk(m[1]) + inline(m[2]);
+  if ((k === 'co' || k === 'quote') && (m = x.match(/^(> ?)(.*)$/))) return mk(m[1]) + (m[2] ? inline(m[2]) : '<br>');
   if ((k === 'q' || k === 'a') && (m = x.match(/^([QA]:)(\s*)(.*)$/))) return `<span class="qa">${m[1]}</span>` + esc(m[2]) + inline(m[3]);
   if (k === 'todo' && (m = x.match(/^(\s*)(- \[[ xX]\] )(.*)$/))) return esc(m[1]) + `<span class="cb">${esc(m[2])}</span>` + inline(m[3]);
   if (k === 'li' && (m = x.match(/^(\s*)([-*+] )(.*)$/))) return esc(m[1]) + `<span class="bul">${esc(m[2])}</span>` + inline(m[3]);
@@ -1910,8 +1911,9 @@ function slLabel(sl){
   const many = (S.cls.docs || []).filter(d => d.status === 'ready').length > 1;
   return (many ? (docName(sl.doc)[0] || 'S').toUpperCase() : 'S') + sl.page;
 }
+let lineInfo = [];
 function render(full){
-  const info = classify(); let prevSl = '';
+  const info = classify(); lineInfo = info; let prevSl = '';
   for (const n of [...ed.childNodes]) if (n.nodeType !== 1 || !n.classList.contains('ln')) n.remove();
   while (ed.children.length < L.length){ const d = document.createElement('div'); d.className = 'ln'; ed.append(d); }
   while (ed.children.length > L.length) ed.lastElementChild.remove();
@@ -1947,8 +1949,21 @@ function getSel(){
 }
 function locate(p){
   const line = Math.max(0, Math.min(p.line, ed.children.length - 1)); const div = ed.children[line]; if (!div) return [ed, 0];
-  let rem = Math.max(0, p.ch); const w = document.createTreeWalker(div, NodeFilter.SHOW_TEXT); let n, last = null;
-  while ((n = w.nextNode())){ if (rem < n.length) return [n, rem]; rem -= n.length; last = n; }
+  let rem = Math.max(0, p.ch); const w = document.createTreeWalker(div, NodeFilter.SHOW_TEXT); let n, last = null, prev = null;
+  while ((n = w.nextNode())){
+    last = n;
+    if (!n.parentElement.getClientRects().length){  // hidden Markdown symbols: the caret never sits inside them
+      if (rem === 0 && prev) return prev;           // right after visible text (e.g. the end of a bold word): stay in it
+      rem = Math.max(0, rem - n.length); prev = null; continue;
+    }
+    if (rem < n.length) return [n, rem];
+    rem -= n.length; prev = rem === 0 ? [n, n.length] : null;
+  }
+  if (prev) return prev;
+  if (last && !last.parentElement.getClientRects().length){  // the line ends in hidden symbols: after them
+    let top = last.parentNode; while (top.parentNode !== div) top = top.parentNode;
+    return [div, Array.prototype.indexOf.call(div.childNodes, top) + 1];
+  }
   return last ? [last, last.length] : [div, 0];
 }
 function setSel(a, b){
@@ -1956,6 +1971,16 @@ function setSel(a, b){
   const [n1, o1] = locate(a), [n2, o2] = locate(b);
   try { r.setStart(n1, o1); r.setEnd(n2, o2); sel.removeAllRanges(); sel.addRange(r); } catch {}
   markCur();
+}
+function hiddenPrefix(i){
+  if (ui().marks || !L[i]) return 0;
+  const k = (lineInfo[i] || {cls: ['p']}).cls, x = L[i].text; let m;
+  if (k.includes('co-head')) return (m = x.match(/^> \[!/)) ? m[0].length : 0;
+  if (k[0] === 'h1' || k[0] === 'h2' || k[0] === 'h3') return (m = x.match(/^#{1,6} /)) ? m[0].length : 0;
+  if (k[0] === 'co' || k[0] === 'quote') return (m = x.match(/^> ?/)) ? m[0].length : 0;
+  if (k[0] === 'todo') return (m = x.match(/^\s*- \[[ xX]\] /)) ? m[0].length : 0;
+  if (k[0] === 'li') return (m = x.match(/^\s*[-*+] /)) ? m[0].length : 0;
+  return 0;
 }
 const cmp = (p, q) => p.line - q.line || p.ch - q.ch;
 const clampP = p => { const line = Math.max(0, Math.min(p.line, L.length - 1)); return {line, ch: Math.max(0, Math.min(p.ch, L[line].text.length))}; };
@@ -1966,7 +1991,11 @@ function markCur(){
   curLine = i; if (ed.children[i]) ed.children[i].classList.add('cur');
   updateFoot();
 }
-document.addEventListener('selectionchange', () => { if (document.activeElement === ed || curLine >= 0) markCur(); });
+function keepCaretOut(){
+  const s = getSel(); if (!s || !s.collapsed || document.activeElement !== ed) return;
+  const pre = hiddenPrefix(s.a.line); if (pre && s.a.ch < pre) setSel({line: s.a.line, ch: pre});
+}
+document.addEventListener('selectionchange', () => { if (document.activeElement === ed || curLine >= 0){ markCur(); keepCaretOut(); } });
 ed.addEventListener('blur', () => { if (ed.children[curLine]) ed.children[curLine].classList.remove('cur'); curLine = -1; });
 /* model edits */
 function currentView(){ const v = S.cls.view; return v && (S.cls.docs || []).some(d => d.id === v.doc && d.status === 'ready') ? {doc: v.doc, page: v.page} : null; }
@@ -1989,6 +2018,7 @@ function syncFromDOM(){
     [...ed.children].some(d => d.querySelector('div,p'));
   if (structural){
     const out = [];
+    ed.classList.add('marks');  // innerText leaves out hidden text: show the Markdown symbols while reading the lines back
     for (const n of [...ed.childNodes]){
       if (n.nodeType === 3){ if (n.textContent.trim()) out.push({text: n.textContent.replace(/\u00a0/g, ' '), t: null, sl: null}); continue; }
       if (n.nodeType !== 1) continue;
@@ -1996,6 +2026,7 @@ function syncFromDOM(){
       const parts = (n.innerText || n.textContent || '').replace(/\u00a0/g, ' ').replace(/\n$/, '').split('\n');
       parts.forEach((p, j) => out.push({text: p, t: j === 0 && old ? old.t : null, sl: j === 0 && old ? old.sl : null}));
     }
+    applyMarks();
     L = out.length ? out : [{text: '', t: null, sl: null}];
     ed.innerHTML = ''; stamp(); render(true);
     if (s) setSel(clampP(s.a), clampP(s.b));
@@ -2041,7 +2072,15 @@ function splitLine(p){
   l.text = before; L.splice(p.line + 1, 0, {text: pre + after, t: null, sl: null});
   commit({line: p.line + 1, ch: pre.length});
 }
-function joinLines(i){ const a = L[i], b = L[i + 1]; if (!b) return; const ch = a.text.length; a.text += b.text; if (a.t == null){ a.t = b.t; a.sl = b.sl; } L.splice(i + 1, 1); commit({line: i, ch}); }
+function joinLines(i){
+  const a = L[i], b = L[i + 1]; if (!b) return; const pre = hiddenPrefix(i + 1); let ch = a.text.length;
+  if (!a.text.trim()){ a.text = b.text; ch = pre; a.t = b.t != null ? b.t : a.t; a.sl = b.sl || a.sl; }
+  else {  // the joined line's formatting (heading, bullet, callout header…) doesn't come along as symbols
+    const cut = pre && /^> \[!/.test(b.text) ? (b.text.match(/^> \[!\w*\]?\s*/) || [''])[0].length : pre;
+    a.text += b.text.slice(cut); if (a.t == null){ a.t = b.t; a.sl = b.sl; }
+  }
+  L.splice(i + 1, 1); commit({line: i, ch});
+}
 /* keyboard & input */
 ed.addEventListener('compositionstart', () => { composing = true; });
 ed.addEventListener('compositionend', () => { composing = false; syncFromDOM(); });
@@ -2066,9 +2105,16 @@ ed.addEventListener('keydown', e => {
     }
     return;
   }
+  if (e.key === 'ArrowLeft' && s.collapsed && !e.shiftKey && !e.altKey && !mod){
+    const pre = hiddenPrefix(s.a.line);
+    if (pre && s.a.ch <= pre){ e.preventDefault(); if (s.a.line > 0) setSel({line: s.a.line - 1, ch: L[s.a.line - 1].text.length}); return; }
+  }
   if ((e.key === 'Backspace' || e.key === 'Delete') && s.collapsed && !e.altKey && !mod){
     const l = L[s.a.line];
     if (e.key === 'Backspace'){
+      const pre = hiddenPrefix(s.a.line);
+      if (pre && s.a.ch === pre && /^(#{1,6} |> \[!)/.test(l.text)){ e.preventDefault(); snap(true);
+        l.text = l.text.startsWith('#') ? l.text.slice(pre) : l.text.replace(/^> \[!\w*\]?\s*/, ''); return commit({line: s.a.line, ch: 0}); }
       const m = l.text.match(/^(\s*)(- \[[ xX]\] |[-*+] |\d+\. |> |Q: |A: )/);
       if (m && s.a.ch === m[0].length && s.a.ch > 0){ e.preventDefault(); snap(true); l.text = l.text.slice(m[0].length); return commit({line: s.a.line, ch: 0}); }
       if (s.a.ch === 0 && s.a.line > 0){ e.preventDefault(); snap(true); return joinLines(s.a.line - 1); }
@@ -2090,6 +2136,9 @@ ed.addEventListener('beforeinput', e => {
     return commit(a);
   }
   if (t === 'insertText' && s.collapsed && e.data && /^[\s.,;:!?)\]"'”’]$/.test(e.data)) maybeCorrect(s.a);
+  // With the Markdown symbols hidden the browser can put typed letters on the wrong side of them (inside a bold word
+  // instead of after it), so the letters go into the note here, exactly where the caret is.
+  if (t === 'insertText' && e.data && !ui().marks){ e.preventDefault(); snap(false); return insertText(s.collapsed ? s.a : deleteRange(s.a, s.b), e.data); }
   if (s.collapsed && t.startsWith('delete')){
     const back = /Backward$/.test(t);
     if (back && s.a.ch === 0 && s.a.line > 0){ e.preventDefault(); snap(true); return joinLines(s.a.line - 1); }
@@ -2983,12 +3032,12 @@ $('reader').addEventListener('change', e => {
 });
 $('reader').addEventListener('dblclick', e => {
   const el = e.target.closest('[data-line]'); if (!el || e.target.closest('button,a,input,summary')) return;
-  setView('edit'); setTimeout(() => focusLine(Math.min(+el.dataset.line, L.length - 1)), 30);
+  setTimeout(() => focusLine(Math.min(+el.dataset.line, L.length - 1)), 30);
 });
 /* read / edit */
 let view = 'edit';
-function setView(v){
-  view = v === 'read' ? 'read' : 'edit';
+function setView(){
+  view = 'edit';  // notes are always shown formatted and edited in place; there is no separate read view
   document.body.classList.toggle('reading', view === 'read');
   if (typeof applyZoom === 'function') applyZoom();
   $('reader').hidden = view !== 'read';
@@ -3143,7 +3192,7 @@ const TOOLS = {
   marks: {html: '<svg class="i"><use href="#i-eye"/></svg>', label: 'Show Markdown', title: 'Show Markdown symbols'},
   format: {html: '<svg class="i"><use href="#i-wand"/></svg><span class="lbl">Format as lesson</span><svg class="i chev"><use href="#i-chev"/></svg>', label: 'Format as lesson', title: 'Turn this note into your MyNotes lesson (⌘⇧F)', cls: 'accent'},
 };
-const TOOL_GROUPS = [['h1', 'h2', 'h3'], ['bold', 'italic', 'term', 'code'], ['bul', 'num', 'todo', 'quote'], ['callout', 'qa', 'verse', 'hr'], ['link', 'spell', 'marks'], ['format']];
+const TOOL_GROUPS = [['h1', 'h2', 'h3'], ['bold', 'italic', 'term', 'code'], ['bul', 'num', 'todo', 'quote'], ['callout', 'qa', 'verse', 'hr'], ['link', 'spell'], ['format']];
 new ResizeObserver(() => document.documentElement.style.setProperty('--fmt-h', ($('toolbar').hidden ? 0 : $('toolbar').offsetHeight) + 'px')).observe($('toolbar'));
 function renderToolbar(){
   const on = new Set(ui().tools || []); const bar = $('toolbar'); bar.innerHTML = '';
@@ -3233,21 +3282,18 @@ function lessonChecks(){
 function renderBanner(){
   const b = $('fmtBanner'); const f = S.cls.formatted;
   if (!f && view !== 'read'){ b.hidden = true; return; }
-  const seg = `<span class="viewseg" role="group" aria-label="View"><button data-v="read" aria-pressed="${view === 'read'}">Read</button><button data-v="edit" aria-pressed="${view !== 'read'}">Edit</button></span>`;
-  if (!f){ b.innerHTML = `${seg}<span>Reading view of this note</span><span class="sp"></span>`; b.hidden = false; b.querySelector('.viewseg').onclick = segClick; return; }
+  if (!f){ b.hidden = true; return; }
   const checks = lessonChecks(), good = checks.filter(c => c[0] !== false).length;
-  b.innerHTML = `${seg}<span><b>MyNotes lesson</b> · ${good} of ${checks.length} checks</span>
+  b.innerHTML = `<span><b>MyNotes lesson</b> · ${good} of ${checks.length} checks</span>
     <button class="lbtn" id="bnChecks">Details</button><span class="sp"></span>
     <button class="lbtn" id="bnSave">Save .md</button><button class="lbtn" id="bnRestore">Restore original</button>`;
   b.hidden = false;
-  b.querySelector('.viewseg').onclick = segClick;
   $('bnSave').onclick = saveLessonMd; $('bnRestore').onclick = restoreOriginal;
   $('bnChecks').onclick = () => { const ul = document.createElement('ul'); ul.className = 'checklist';
     lessonChecks().forEach(([ok, t]) => { const li = document.createElement('li'); li.textContent = t; if (ok === false) li.className = 'no'; ul.append(li); });
     if (f.note){ const li = document.createElement('li'); li.className = 'no'; li.textContent = f.note; ul.append(li); }
     openMenu($('bnChecks'), ul); };
 }
-function segClick(e){ const v = e.target.closest('button'); if (!v) return; setView(v.dataset.v); if (v.dataset.v === 'edit') setTimeout(focusEditor, 30); }
 let bannerTimer = null;
 function bannerSoon(){ clearTimeout(bannerTimer); bannerTimer = setTimeout(renderBanner, 400); }
 
@@ -3260,7 +3306,6 @@ $('moreBtn').onclick = () => {
     {label: 'Choose the mix…', act: () => formatMenu($('moreBtn'))},
     {label: 'Restore my original notes', disabled: !(S.cls.versions || []).length, act: restoreOriginal},
     {label: 'Save lesson as .md file', disabled: !S.cls.formatted, act: saveLessonMd},
-    {label: view === 'read' ? 'Edit the note' : 'Read view', kbd: scLabel('readEdit'), act: () => setView(view === 'read' ? 'edit' : 'read')},
     '-',
     ...(curCourse() ? [{label: 'Hebrew class (this course)', check: courseTaught(curCourse()) === 'he', act: () => setHebrew(curCourse(), courseTaught(curCourse()) !== 'he')}] : []),
     {label: 'Copy the whole transcript', kbd: scLabel('copyTx'), disabled: !(S.cls.segs || []).length, act: () => copyTranscript(false)},
@@ -3563,8 +3608,8 @@ es.addEventListener('state', async e => {
   if (switching || !dirty){ edKid = S.kid; loadEditor(S.cls.lines); }
   if (switching){ lastFollow = ''; setTimeout(maybeLinkLesson, 400); }
   if (switching || !seenItems.size){ seenItems = new Set((S.cls.points || []).map(p => p.id)); seenBlocks = new Set((S.cls.blocks || []).map(b => b.id)); lastOverall = JSON.stringify(S.cls.overall || null); }
-  if (switching){ $('recap').hidden = true; $('slHint').hidden = true; $('thumbs').dataset.doc = ''; setBusy(null); $('edwrap').scrollTop = 0; view = S.cls.formatted ? 'read' : 'edit'; }
-  renderAll(); setView(view);
+  if (switching){ $('recap').hidden = true; $('slHint').hidden = true; $('thumbs').dataset.doc = ''; setBusy(null); $('edwrap').scrollTop = 0; view = 'edit'; }
+  renderAll(); setView();
   if (pendingNav && pendingNav.kid === S.kid){ const n = pendingNav; pendingNav = null; setTimeout(() => doNav(n), 80); }
 });
 es.addEventListener('library', e => { const d = JSON.parse(e.data); S.lib = d.lib; S.meta = d.meta; renderLibrary(); });
@@ -3616,7 +3661,7 @@ es.addEventListener('formatted', e => {
   const d = JSON.parse(e.data);
   if (d.kid !== S.kid){ toast('Your lesson is ready in the other class.'); return; }
   S.cls.formatted = d.formatted; S.cls.versions = new Array(d.versions || 0).fill(0);
-  edKid = S.kid; loadEditor(d.lines); setBusy(null); setView(!d.restored ? 'read' : 'edit'); $('edwrap').scrollTop = 0;
+  edKid = S.kid; loadEditor(d.lines); setBusy(null); setView(); $('edwrap').scrollTop = 0;
   toast(d.restored ? 'Your original notes are back' : d.back ? 'The earlier version is back' : (d.note ? 'Formatted (basic version, see Details)' : 'Formatted as a MyNotes lesson'));
 });
 
@@ -3890,7 +3935,6 @@ const SHORTCUTS = [
   ['library', 'View', 'Show or hide the library', 'Mod+\\', () => toggleLibrary()],
   ['focus', 'View', 'Focus mode', 'Mod+D', () => toggleFocus()],
   ['copyTx', 'Lecture', 'Copy the whole transcript', 'Shift+Mod+C', () => copyTranscript(false)],
-  ['readEdit', 'View', 'Read / Edit the lesson', 'Mod+R', () => setView(view === 'read' ? 'edit' : 'read')],
   ['aa', 'View', 'Appearance (Aa)', 'Mod+T', () => openAa()],
   ['theme', 'View', 'Switch light / dark', 'Alt+Mod+T', () => setUi({theme: darkNow() ? 'light' : 'dark'})],
   ['marks', 'View', 'Show Markdown symbols', 'Shift+Mod+M', () => toggleMarks()],
